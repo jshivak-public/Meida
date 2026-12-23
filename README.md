@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meida — Interactive Digital Twin Workspace
 
-## Getting Started
+A web-based industrial digital twin prototype for exploring factory-floor models and organizing simulation projects. Meida combines a Next.js/TypeScript application, glTF rendering with Three.js and React Three Fiber, and a Supabase-backed project dashboard.
 
-First, run the development server:
+<p align="center"><img src="public/meida.png" alt="Meida project branding" width="360"></p>
+
+## Features
+
+- Interactive factory-floor viewer with imported GLB assets, orthographic camera controls, mesh highlighting and selection.
+- Simulated truck movement through the 3D scene; selected components can be inspected in the UI.
+- Blank twin workspace with grid, camera mode and edit-mode controls.
+- Supabase account flows and user-scoped project creation, editing and deletion.
+- Starter-model and demo routes for exploring the prototype.
+
+The scene uses scripted animation and model metadata. This repo does **not** implement live industrial telemetry ingestion, physics-validated simulation, or production deployment migrations.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A["Next.js routes"] --> W["3D workspace / factory viewer"]
+  W --> R["React Three Fiber + Three.js"]
+  GLB["Local glTF / GLB models"] --> R
+  A --> S["Supabase browser client"]
+  S --> D["Auth, profiles and projects"]
+```
+
+| Technology | Role |
+|---|---|
+| Next.js / React / TypeScript | Routing, interface and application state |
+| Three.js / React Three Fiber / Drei | Rendering and camera controls |
+| Supabase | Authentication and project data |
+| Tailwind CSS | Styling |
+
+## Run locally
+
+Use a Node.js version compatible with Next.js 16 and install the locked dependencies:
+
+```bash
+npm ci
+```
+
+Create `.env.local` at the repository root:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+```
+
+Use a public anon/publishable key, not a service-role secret. The code expects Supabase Auth and `profiles` and `projects` tables. The project queries use `user_id`, `name`, `description`, `is_demo`, `created_at`, and `id`. Provision the schema and row-level security for each user's data before enabling account flows; database migrations are not included.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server normally runs on http://localhost:3000. Browse `/login`, `/projects`, `/projects/starter_model` and `/demo` after setup.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Source guide
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| File | Purpose |
+|---|---|
+| [components/FactoryFloorViewer.tsx](components/FactoryFloorViewer.tsx) | Model loading, object selection and scripted scene animation |
+| [components/BlankTwinWorkspace.tsx](components/BlankTwinWorkspace.tsx) | Empty 3D editing workspace and camera controls |
+| [app/projects/page.tsx](app/projects/page.tsx) | Account-scoped project CRUD |
+| [lib/supabase/client.ts](lib/supabase/client.ts) | Browser client configuration |
+| [public/models/](public/models/) | GLB model assets |
 
-## Learn More
+## Status
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Early digital twin interface prototype. Production authentication policies, sensor integrations and validated simulation models require further work.
