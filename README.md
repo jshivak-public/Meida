@@ -2,7 +2,7 @@
 
 A web-based industrial digital twin prototype for exploring factory-floor models and organizing simulation projects. Meida combines a Next.js/TypeScript application, glTF rendering with Three.js and React Three Fiber, and a Supabase-backed project dashboard.
 
-<p align="center"><img src="public/meida.png" alt="Meida project branding" width="360"></p>
+<p align="center"><img src="public/meida-readme.png" alt="Meida project logo on a white background" width="420"></p>
 
 ## Features
 
